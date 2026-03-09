@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -44,6 +45,19 @@ class AddPostFragment : Fragment() {
         setupDropdowns()
         setupClickListeners()
         setupObservers()
+
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    findNavController().popBackStack()
+                }
+            }
+        )
+
+        binding?.backButton?.setOnClickListener {
+            findNavController().popBackStack()
+        }
     }
 
     private fun setupDropdowns() {
@@ -89,7 +103,7 @@ class AddPostFragment : Fragment() {
 
         viewModel.postAdded.observe(viewLifecycleOwner) { added ->
             if (added) {
-                findNavController().navigateUp()
+                findNavController().popBackStack()
             }
         }
 
