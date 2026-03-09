@@ -90,5 +90,8 @@
             app:destination="@id/postDetailFragment" />
 
     </fragment>
+    <action
+        android:id="@+id/action_homeFragment_to_addPostFragment"
+        app:destination="@id/addPostFragment" />
 
 </navigation>
