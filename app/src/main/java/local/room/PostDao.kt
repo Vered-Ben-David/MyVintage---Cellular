@@ -13,6 +13,9 @@ interface PostDao {
     @Query("SELECT * FROM posts WHERE userId = :userId ORDER BY createdAt DESC")
     fun getPostsByUser(userId: String): LiveData<List<Post>>
 
+    @Query("SELECT * FROM posts WHERE id = :postId")
+    suspend fun getPostById(postId: String): Post?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPosts(posts: List<Post>)
 
