@@ -69,7 +69,6 @@
                     android:textStyle="bold"
                     android:textColor="#1A1A1A" />
 
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -99,6 +98,7 @@
                         android:textSize="13sp" />
 
                 </LinearLayout>
+
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
@@ -180,11 +180,27 @@
         </androidx.cardview.widget.CardView>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/contactButton"
+            android:id="@+id/editButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="16dp"
+            android:text="Edit Listing"
+            android:textSize="16sp"
+            android:visibility="gone"
+            android:textColor="#6B4EFF"
+            app:backgroundTint="#FFFFFF"
+            app:cornerRadius="12dp"
+            app:strokeColor="#6B4EFF"
+            app:strokeWidth="1dp"
+            app:icon="@drawable/ic_listings" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/contactButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
             android:layout_marginBottom="32dp"
             android:text="Contact Seller"
             android:textSize="16sp"

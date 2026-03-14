@@ -10,6 +10,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.myvintage.databinding.FragmentPostDetailBinding
 import com.example.myvintage.viewmodel.PostDetailViewModel
+import com.google.firebase.auth.FirebaseAuth
 import com.squareup.picasso.Picasso
 
 class PostDetailFragment : Fragment() {
@@ -42,13 +43,20 @@ class PostDetailFragment : Fragment() {
                 binding?.postCondition?.text = it.condition
                 binding?.postCategory?.text = it.category
                 binding?.postDescription?.text = it.description
-                binding?.postLocation?.text = "📍 ${it.location}"
-                binding?.sellerName?.text = "👤 ${it.userName}"
+                binding?.postLocation?.text = it.location
+                binding?.sellerName?.text = it.userName
 
                 if (it.imageUrl.isNotEmpty()) {
-                    Picasso.get()
-                        .load(it.imageUrl)
-                        .into(binding?.postImage)
+                    Picasso.get().load(it.imageUrl).into(binding?.postImage)
+                }
+
+                val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+                if (it.userId == currentUserId) {
+                    binding?.editButton?.visibility = View.VISIBLE
+                    binding?.contactButton?.visibility = View.GONE
+                } else {
+                    binding?.editButton?.visibility = View.GONE
+                    binding?.contactButton?.visibility = View.VISIBLE
                 }
             }
         }
@@ -57,6 +65,12 @@ class PostDetailFragment : Fragment() {
     private fun setupClickListeners() {
         binding?.backButton?.setOnClickListener {
             findNavController().popBackStack()
+        }
+
+        binding?.editButton?.setOnClickListener {
+            val action = PostDetailFragmentDirections
+                .actionPostDetailFragmentToEditPostFragment(args.postId)
+            findNavController().navigate(action)
         }
 
         binding?.contactButton?.setOnClickListener {
