@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.myvintage.databinding.FragmentPostDetailBinding
+import com.example.myvintage.viewmodel.ChatViewModel
 import com.example.myvintage.viewmodel.PostDetailViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.squareup.picasso.Picasso
@@ -18,6 +19,7 @@ class PostDetailFragment : Fragment() {
     private var binding: FragmentPostDetailBinding? = null
     private val args: PostDetailFragmentArgs by navArgs()
     private val viewModel: PostDetailViewModel by viewModels()
+    private val chatViewModel: ChatViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -74,7 +76,19 @@ class PostDetailFragment : Fragment() {
         }
 
         binding?.contactButton?.setOnClickListener {
-
+            viewModel.post.value?.let { post ->
+                chatViewModel.getOrCreateChat(
+                    otherUserId = post.userId,
+                    otherUserName = post.userName
+                ) { chatId ->
+                    val action = PostDetailFragmentDirections
+                        .actionPostDetailFragmentToChatFragment(
+                            chatId = chatId,
+                            otherUserName = post.userName
+                        )
+                    findNavController().navigate(action)
+                }
+            }
         }
     }
 

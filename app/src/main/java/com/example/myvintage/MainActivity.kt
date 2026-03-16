@@ -2,7 +2,6 @@ package com.example.myvintage
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -17,7 +16,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding?.root)
-        Toast.makeText(this, "MainActivity loaded!", Toast.LENGTH_SHORT).show()
         setupNavigation()
     }
 
@@ -28,7 +26,10 @@ class MainActivity : AppCompatActivity() {
 
         navController?.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.loginFragment, R.id.registerFragment, R.id.addPostFragment -> {
+                R.id.loginFragment,
+                R.id.registerFragment,
+                R.id.addPostFragment,
+                R.id.chatFragment -> {
                     binding?.bottomAppBar?.visibility = View.GONE
                     binding?.fabAddPost?.visibility = View.GONE
                 }

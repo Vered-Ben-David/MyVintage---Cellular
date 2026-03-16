@@ -47,6 +47,9 @@
         <action
             android:id="@+id/action_postDetailFragment_to_editPostFragment"
             app:destination="@id/editPostFragment" />
+        <action
+            android:id="@+id/action_postDetailFragment_to_chatFragment"
+            app:destination="@id/chatFragment" />
     </fragment>
 
     <fragment
@@ -75,7 +78,11 @@
         android:id="@+id/chatListFragment"
         android:name="com.example.myvintage.ui.chat.ChatListFragment"
         android:label="Chats"
-        tools:layout="@layout/fragment_chat_list" />
+        tools:layout="@layout/fragment_chat_list">
+        <action
+            android:id="@+id/action_chatListFragment_to_chatFragment"
+            app:destination="@id/chatFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/chatFragment"

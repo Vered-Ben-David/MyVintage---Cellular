@@ -5,14 +5,67 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myvintage.databinding.FragmentChatBinding
+import com.example.myvintage.viewmodel.ChatViewModel
 
 class ChatFragment : Fragment() {
-    private var binding: FragmentChatBinding? = null
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    private var binding: FragmentChatBinding? = null
+    private val viewModel: ChatViewModel by viewModels()
+    private val args: ChatFragmentArgs by navArgs()
+    private lateinit var adapter: MessagesAdapter
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
         binding = FragmentChatBinding.inflate(inflater, container, false)
         return binding?.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setupRecyclerView()
+        setupObservers()
+        setupClickListeners()
+        binding?.otherUserName?.text = args.otherUserName
+        viewModel.loadMessages(args.chatId)
+    }
+
+    private fun setupRecyclerView() {
+        adapter = MessagesAdapter()
+        binding?.messagesRecyclerView?.apply {
+            this.adapter = this@ChatFragment.adapter
+            layoutManager = LinearLayoutManager(requireContext()).apply {
+                stackFromEnd = true
+            }
+        }
+    }
+
+    private fun setupObservers() {
+        viewModel.messages.observe(viewLifecycleOwner) { messages ->
+            adapter.submitList(messages)
+            binding?.messagesRecyclerView?.scrollToPosition(messages.size - 1)
+        }
+    }
+
+    private fun setupClickListeners() {
+        binding?.backButton?.setOnClickListener {
+            findNavController().popBackStack()
+        }
+
+        binding?.sendButton?.setOnClickListener {
+            val text = binding?.messageInput?.text.toString()
+            if (text.isNotBlank()) {
+                viewModel.sendMessage(args.chatId, text, "")
+                binding?.messageInput?.text?.clear()
+            }
+        }
     }
 
     override fun onDestroyView() {
