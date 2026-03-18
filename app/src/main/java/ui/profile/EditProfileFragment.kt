@@ -1,10 +1,12 @@
 package com.example.myvintage.ui.profile
 
 import android.app.Activity
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -15,6 +17,7 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.Autocomplete
 import com.google.android.libraries.places.widget.AutocompleteActivity
 import com.google.android.libraries.places.widget.model.AutocompleteActivityMode
+import com.squareup.picasso.Picasso
 
 class EditProfileFragment : Fragment() {
 
@@ -22,6 +25,16 @@ class EditProfileFragment : Fragment() {
     private val viewModel: EditProfileViewModel by viewModels()
     private var selectedLat: String = ""
     private var selectedLng: String = ""
+    private var selectedImageUri: Uri? = null
+
+    private val imagePickerLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            selectedImageUri = it
+            binding?.profileImage?.setImageURI(it)
+        }
+    }
 
     private val autocompleteLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -55,6 +68,7 @@ class EditProfileFragment : Fragment() {
         setupObservers()
         setupClickListeners()
         viewModel.loadUserData()
+        Toast.makeText(requireContext(), "EditProfile loaded!", Toast.LENGTH_SHORT).show()
     }
 
     private fun setupObservers() {
@@ -65,6 +79,10 @@ class EditProfileFragment : Fragment() {
                 binding?.locationInput?.setText(it.location)
                 selectedLat = it.lat
                 selectedLng = it.lng
+
+                if (it.profileImageUrl.isNotEmpty()) {
+                    Picasso.get().load(it.profileImageUrl).into(binding?.profileImage)
+                }
             }
         }
 
@@ -74,13 +92,20 @@ class EditProfileFragment : Fragment() {
         }
 
         viewModel.isSaved.observe(viewLifecycleOwner) { saved ->
-            if (saved) findNavController().popBackStack()
+            if (saved) {
+                Toast.makeText(requireContext(), "Saved!", Toast.LENGTH_SHORT).show()
+                findNavController().popBackStack()
+            }
         }
     }
 
     private fun setupClickListeners() {
         binding?.backButton?.setOnClickListener {
             findNavController().popBackStack()
+        }
+
+        binding?.profileImage?.setOnClickListener {
+            imagePickerLauncher.launch("image/*")
         }
 
         binding?.locationLayout?.setOnClickListener {
@@ -92,10 +117,11 @@ class EditProfileFragment : Fragment() {
         }
 
         binding?.saveButton?.setOnClickListener {
+            Toast.makeText(requireContext(), "Save clicked!", Toast.LENGTH_SHORT).show()
             val name = binding?.nameInput?.text.toString()
             val bio = binding?.bioInput?.text.toString()
             val location = binding?.locationInput?.text.toString()
-            viewModel.saveProfile(name, bio, location, selectedLat, selectedLng)
+            viewModel.saveProfile(name, bio, location, selectedLat, selectedLng, selectedImageUri)
         }
     }
 

@@ -12,6 +12,7 @@ import com.example.myvintage.databinding.FragmentProfileBinding
 import com.example.myvintage.viewmodel.AuthViewModel
 import com.example.myvintage.viewmodel.ProfileViewModel
 import com.google.firebase.auth.FirebaseAuth
+import com.squareup.picasso.Picasso
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -70,7 +71,7 @@ class ProfileFragment : Fragment() {
         }
 
         binding?.changePhotoButton?.setOnClickListener {
-            // נוסיף בהמשך
+            findNavController().navigate(R.id.action_profileFragment_to_editProfileFragment)
         }
 
         binding?.editProfileButton?.setOnClickListener {
@@ -89,6 +90,11 @@ class ProfileFragment : Fragment() {
             user?.let {
                 binding?.userName?.text = it.name.ifEmpty { FirebaseAuth.getInstance().currentUser?.displayName ?: "User" }
                 binding?.userLocation?.text = it.location.ifEmpty { "—" }
+                if (it.profileImageUrl.isNotEmpty()) {
+                    Picasso.get()
+                        .load(it.profileImageUrl)
+                        .into(binding?.profileImage)
+                }
             }
         }
     }

@@ -6,18 +6,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.myvintage.api.CloudinaryService
 import com.example.myvintage.local.AppDatabase
 import com.example.myvintage.model.Post
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.launch
 import java.util.UUID
 
 class AddPostViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = FirebaseFirestore.getInstance()
-    private val storage = FirebaseStorage.getInstance()
     private val auth = FirebaseAuth.getInstance()
     private val postDao = AppDatabase.getInstance(application).postDao()
 
@@ -47,39 +46,24 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
         }
 
         _isLoading.value = true
-        val currentUser = auth.currentUser
 
-        if (imageUri != null) {
-            uploadImageAndSavePost(
-                title, description, price, category,
-                condition, location, imageUri, currentUser?.uid ?: "", lat, lng
-            )
-        } else {
-            savePost(
-                title, description, price, category,
-                condition, location, "", currentUser?.uid ?: "", lat, lng
-            )
-        }
-    }
-
-    private fun uploadImageAndSavePost(
-        title: String, description: String, price: Double,
-        category: String, condition: String, location: String,
-        imageUri: Uri, userId: String, lat: String, lng: String
-    ) {
-        val imageRef = storage.reference.child("posts/${UUID.randomUUID()}.jpg")
-
-        imageRef.putFile(imageUri)
-            .addOnSuccessListener {
-                imageRef.downloadUrl.addOnSuccessListener { url ->
-                    savePost(title, description, price, category,
-                        condition, location, url.toString(), userId, lat, lng)
+        viewModelScope.launch {
+            try {
+                val imageUrl = if (imageUri != null) {
+                    CloudinaryService.uploadImage(getApplication(), imageUri) ?: ""
+                } else {
+                    ""
                 }
-            }
-            .addOnFailureListener {
-                _error.value = it.message
+                savePost(
+                    title, description, price, category,
+                    condition, location, imageUrl,
+                    auth.currentUser?.uid ?: "", lat, lng
+                )
+            } catch (e: Exception) {
+                _error.value = e.message
                 _isLoading.value = false
             }
+        }
     }
 
     private fun savePost(

@@ -1,16 +1,20 @@
 package com.example.myvintage.viewmodel
 
+import android.app.Application
+import android.net.Uri
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myvintage.api.CloudinaryService
 import com.example.myvintage.model.User
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 
-class EditProfileViewModel : ViewModel() {
+class EditProfileViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = FirebaseFirestore.getInstance()
     private val auth = FirebaseAuth.getInstance()
@@ -43,13 +47,46 @@ class EditProfileViewModel : ViewModel() {
                 _isLoading.value = false
             }
             .addOnFailureListener {
+                Log.e("EditProfile", "Failed to load user: ${it.message}")
                 _isLoading.value = false
             }
     }
 
-    fun saveProfile(name: String, bio: String, location: String, lat: String, lng: String) {
+    fun saveProfile(
+        name: String,
+        bio: String,
+        location: String,
+        lat: String,
+        lng: String,
+        imageUri: Uri? = null
+    ) {
         val currentUser = auth.currentUser ?: return
         _isLoading.value = true
+
+        viewModelScope.launch {
+            try {
+                val imageUrl = if (imageUri != null) {
+                    Log.d("EditProfile", "Uploading image to Cloudinary...")
+                    val url = CloudinaryService.uploadImage(getApplication(), imageUri)
+                    Log.d("EditProfile", "Cloudinary URL: $url")
+                    url ?: _user.value?.profileImageUrl ?: ""
+                } else {
+                    _user.value?.profileImageUrl ?: ""
+                }
+                saveProfileData(name, bio, location, lat, lng, imageUrl)
+            } catch (e: Exception) {
+                Log.e("EditProfile", "Error: ${e.message}")
+                _isLoading.value = false
+            }
+        }
+    }
+
+    private fun saveProfileData(
+        name: String, bio: String, location: String,
+        lat: String, lng: String, profileImageUrl: String
+    ) {
+        val currentUser = auth.currentUser ?: return
+        Log.d("EditProfile", "saveProfileData called with imageUrl: $profileImageUrl")
 
         val profileUpdates = userProfileChangeRequest {
             displayName = name
@@ -64,20 +101,24 @@ class EditProfileViewModel : ViewModel() {
                     "bio" to bio,
                     "location" to location,
                     "lat" to lat,
-                    "lng" to lng
+                    "lng" to lng,
+                    "profileImageUrl" to profileImageUrl
                 )
 
                 db.collection("users").document(currentUser.uid)
                     .set(userData)
                     .addOnSuccessListener {
+                        Log.d("EditProfile", "Saved successfully!")
                         _isLoading.value = false
                         _isSaved.value = true
                     }
                     .addOnFailureListener {
+                        Log.e("EditProfile", "Firestore failed: ${it.message}")
                         _isLoading.value = false
                     }
             }
             .addOnFailureListener {
+                Log.e("EditProfile", "Auth update failed: ${it.message}")
                 _isLoading.value = false
             }
     }
