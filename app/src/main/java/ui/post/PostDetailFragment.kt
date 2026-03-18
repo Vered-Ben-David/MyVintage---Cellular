@@ -56,11 +56,21 @@ class PostDetailFragment : Fragment() {
                 if (it.userId == currentUserId) {
                     binding?.editButton?.visibility = View.VISIBLE
                     binding?.contactButton?.visibility = View.GONE
+                    binding?.distanceText?.visibility = View.GONE
                 } else {
                     binding?.editButton?.visibility = View.GONE
                     binding?.contactButton?.visibility = View.VISIBLE
+                    if (it.lat.isNotEmpty() && it.lng.isNotEmpty()) {
+                        viewModel.calculateDistanceFromUserProfile(it.lat, it.lng)
+                    } else {
+                        binding?.distanceText?.text = "Distance unavailable"
+                    }
                 }
             }
+        }
+
+        viewModel.distance.observe(viewLifecycleOwner) { distance ->
+            binding?.distanceText?.text = distance
         }
     }
 

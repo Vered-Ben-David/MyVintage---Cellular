@@ -10,6 +10,7 @@ import androidx.navigation.fragment.findNavController
 import com.example.myvintage.R
 import com.example.myvintage.databinding.FragmentProfileBinding
 import com.example.myvintage.viewmodel.AuthViewModel
+import com.example.myvintage.viewmodel.ProfileViewModel
 import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -19,6 +20,7 @@ class ProfileFragment : Fragment() {
 
     private var binding: FragmentProfileBinding? = null
     private val authViewModel: AuthViewModel by viewModels()
+    private val profileViewModel: ProfileViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -31,12 +33,18 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupUserInfo()
+        setupBasicUserInfo()
         setupClickListeners()
         setupObservers()
+        profileViewModel.loadUserData()
     }
 
-    private fun setupUserInfo() {
+    override fun onResume() {
+        super.onResume()
+        profileViewModel.loadUserData()
+    }
+
+    private fun setupBasicUserInfo() {
         val user = FirebaseAuth.getInstance().currentUser
         binding?.userName?.text = user?.displayName ?: "User"
         binding?.userEmail?.text = user?.email ?: ""
@@ -62,11 +70,11 @@ class ProfileFragment : Fragment() {
         }
 
         binding?.changePhotoButton?.setOnClickListener {
-
+            // נוסיף בהמשך
         }
 
         binding?.editProfileButton?.setOnClickListener {
-
+            findNavController().navigate(R.id.action_profileFragment_to_editProfileFragment)
         }
     }
 
@@ -74,6 +82,13 @@ class ProfileFragment : Fragment() {
         authViewModel.currentUser.observe(viewLifecycleOwner) { user ->
             if (user == null) {
                 findNavController().navigate(R.id.loginFragment)
+            }
+        }
+
+        profileViewModel.user.observe(viewLifecycleOwner) { user ->
+            user?.let {
+                binding?.userName?.text = it.name.ifEmpty { FirebaseAuth.getInstance().currentUser?.displayName ?: "User" }
+                binding?.userLocation?.text = it.location.ifEmpty { "—" }
             }
         }
     }

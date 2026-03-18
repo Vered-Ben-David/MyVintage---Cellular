@@ -16,6 +16,8 @@ data class Post(
     val condition: String = "",
     val imageUrl: String = "",
     val location: String = "",
+    val lat: String = "",
+    val lng: String = "",
     val isSold: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
     val lastUpdated: Long = System.currentTimeMillis()

@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.example.myvintage.model.Post
 import com.example.myvintage.model.User
 
-@Database(entities = [Post::class, User::class], version = 1, exportSchema = false)
+@Database(entities = [Post::class, User::class], version = 3, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun postDao(): PostDao
@@ -23,7 +23,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "myvintage_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

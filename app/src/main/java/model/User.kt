@@ -11,5 +11,7 @@ data class User(
     val profileImageUrl: String = "",
     val bio: String = "",
     val location: String = "",
+    val lat: String = "",
+    val lng: String = "",
     val createdAt: Long = System.currentTimeMillis()
 )

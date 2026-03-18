@@ -37,7 +37,9 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
         category: String,
         condition: String,
         location: String,
-        imageUri: Uri?
+        imageUri: Uri?,
+        lat: String = "",
+        lng: String = ""
     ) {
         if (title.isBlank() || category.isBlank() || condition.isBlank()) {
             _error.value = "Please fill in all required fields"
@@ -50,12 +52,12 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
         if (imageUri != null) {
             uploadImageAndSavePost(
                 title, description, price, category,
-                condition, location, imageUri, currentUser?.uid ?: ""
+                condition, location, imageUri, currentUser?.uid ?: "", lat, lng
             )
         } else {
             savePost(
                 title, description, price, category,
-                condition, location, "", currentUser?.uid ?: ""
+                condition, location, "", currentUser?.uid ?: "", lat, lng
             )
         }
     }
@@ -63,16 +65,15 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
     private fun uploadImageAndSavePost(
         title: String, description: String, price: Double,
         category: String, condition: String, location: String,
-        imageUri: Uri, userId: String
+        imageUri: Uri, userId: String, lat: String, lng: String
     ) {
-        val imageRef = storage.reference
-            .child("posts/${UUID.randomUUID()}.jpg")
+        val imageRef = storage.reference.child("posts/${UUID.randomUUID()}.jpg")
 
         imageRef.putFile(imageUri)
             .addOnSuccessListener {
                 imageRef.downloadUrl.addOnSuccessListener { url ->
                     savePost(title, description, price, category,
-                        condition, location, url.toString(), userId)
+                        condition, location, url.toString(), userId, lat, lng)
                 }
             }
             .addOnFailureListener {
@@ -84,7 +85,7 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
     private fun savePost(
         title: String, description: String, price: Double,
         category: String, condition: String, location: String,
-        imageUrl: String, userId: String
+        imageUrl: String, userId: String, lat: String, lng: String
     ) {
         val postId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
@@ -99,6 +100,8 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
             category = category,
             condition = condition,
             location = location,
+            lat = lat,
+            lng = lng,
             imageUrl = imageUrl,
             createdAt = now,
             lastUpdated = now
