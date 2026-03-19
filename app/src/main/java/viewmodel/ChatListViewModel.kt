@@ -22,15 +22,17 @@ class ChatListViewModel : ViewModel() {
     private fun loadChats() {
         db.collection("chats")
             .whereArrayContains("participants", currentUserId)
-            .orderBy("lastMessageTime", com.google.firebase.firestore.Query.Direction.DESCENDING)
-            .addSnapshotListener { snapshot, _ ->
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) return@addSnapshotListener
+
                 val chatList = snapshot?.documents?.mapNotNull { doc ->
                     val chat = doc.toObject(Chat::class.java)?.copy(id = doc.id)
                     chat?.let {
                         val otherUserId = it.participants.firstOrNull { id -> id != currentUserId } ?: ""
                         it.copy(otherUserId = otherUserId)
                     }
-                } ?: emptyList()
+                }?.sortedByDescending { it.lastMessageTime } ?: emptyList()
+
                 _chats.value = chatList
             }
     }

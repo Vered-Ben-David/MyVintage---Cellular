@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myvintage.databinding.ItemChatBinding
 import com.example.myvintage.model.Chat
+import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -14,6 +15,8 @@ import java.util.Locale
 class ChatListAdapter(
     private val onChatClick: (Chat) -> Unit
 ) : ListAdapter<Chat, ChatListAdapter.ChatViewHolder>(DiffCallback()) {
+
+    private val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChatViewHolder {
         val binding = ItemChatBinding.inflate(
@@ -31,12 +34,20 @@ class ChatListAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(chat: Chat) {
-            binding.userName.text = chat.otherUserName
+            val otherUserName = if (currentUserId == chat.sellerId) {
+                chat.buyerName
+            } else {
+                chat.sellerName
+            }.ifEmpty { chat.otherUserName }
+
+            binding.userName.text = otherUserName
             binding.lastMessage.text = chat.lastMessage
 
-            val date = Date(chat.lastMessageTime)
-            val format = SimpleDateFormat("HH:mm", Locale.getDefault())
-            binding.messageTime.text = format.format(date)
+            if (chat.lastMessageTime > 0) {
+                val date = Date(chat.lastMessageTime)
+                val format = SimpleDateFormat("HH:mm", Locale.getDefault())
+                binding.messageTime.text = format.format(date)
+            }
 
             binding.root.setOnClickListener {
                 onChatClick(chat)

@@ -6,5 +6,9 @@ data class Chat(
     val lastMessage: String = "",
     val lastMessageTime: Long = 0,
     val otherUserName: String = "",
-    val otherUserId: String = ""
+    val otherUserId: String = "",
+    val buyerName: String = "",
+    val buyerId: String = "",
+    val sellerName: String = "",
+    val sellerId: String = ""
 )

@@ -20,7 +20,8 @@ class ChatViewModel : ViewModel() {
         db.collection("chats").document(chatId)
             .collection("messages")
             .orderBy("timestamp", Query.Direction.ASCENDING)
-            .addSnapshotListener { snapshot, _ ->
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) return@addSnapshotListener
                 val messageList = snapshot?.documents?.mapNotNull { doc ->
                     doc.toObject(Message::class.java)?.copy(id = doc.id)
                 } ?: emptyList()
@@ -58,6 +59,7 @@ class ChatViewModel : ViewModel() {
 
     fun getOrCreateChat(otherUserId: String, otherUserName: String, onChatReady: (String) -> Unit) {
         val currentUserId = currentUser?.uid ?: return
+        val currentUserName = currentUser.displayName ?: ""
 
         db.collection("chats")
             .whereArrayContains("participants", currentUserId)
@@ -77,7 +79,11 @@ class ChatViewModel : ViewModel() {
                         "lastMessage" to "",
                         "lastMessageTime" to System.currentTimeMillis(),
                         "otherUserName" to otherUserName,
-                        "otherUserId" to otherUserId
+                        "otherUserId" to otherUserId,
+                        "buyerName" to currentUserName,
+                        "buyerId" to currentUserId,
+                        "sellerName" to otherUserName,
+                        "sellerId" to otherUserId
                     )
                     db.collection("chats").document(chatId)
                         .set(chatData)

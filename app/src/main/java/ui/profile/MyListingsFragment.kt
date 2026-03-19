@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.myvintage.databinding.FragmentMyListingsBinding
 import com.example.myvintage.ui.home.PostsAdapter
@@ -34,7 +35,9 @@ class MyListingsFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = PostsAdapter { post ->
-
+            val action = MyListingsFragmentDirections
+                .actionMyListingsFragmentToPostDetailFragment(post.id)
+            findNavController().navigate(action)
         }
         binding?.myListingsRecyclerView?.apply {
             this.adapter = this@MyListingsFragment.adapter

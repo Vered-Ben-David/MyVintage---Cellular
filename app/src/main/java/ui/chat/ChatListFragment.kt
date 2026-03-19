@@ -10,12 +10,14 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myvintage.databinding.FragmentChatListBinding
 import com.example.myvintage.viewmodel.ChatListViewModel
+import com.google.firebase.auth.FirebaseAuth
 
 class ChatListFragment : Fragment() {
 
     private var binding: FragmentChatListBinding? = null
     private val viewModel: ChatListViewModel by viewModels()
     private lateinit var adapter: ChatListAdapter
+    private val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -34,10 +36,16 @@ class ChatListFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = ChatListAdapter { chat ->
+            val otherUserName = if (currentUserId == chat.sellerId) {
+                chat.buyerName
+            } else {
+                chat.sellerName
+            }.ifEmpty { chat.otherUserName }
+
             val action = ChatListFragmentDirections
                 .actionChatListFragmentToChatFragment(
                     chatId = chat.id,
-                    otherUserName = chat.otherUserName
+                    otherUserName = otherUserName
                 )
             findNavController().navigate(action)
         }
