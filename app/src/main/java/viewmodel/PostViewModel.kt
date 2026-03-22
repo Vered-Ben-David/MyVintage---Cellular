@@ -8,12 +8,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.myvintage.local.AppDatabase
 import com.example.myvintage.model.Post
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 
 class PostViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = FirebaseFirestore.getInstance()
     private val postDao = AppDatabase.getInstance(application).postDao()
+    private var listenerRegistration: ListenerRegistration? = null
 
     val posts: LiveData<List<Post>> = postDao.getAllPosts()
 
@@ -29,29 +31,36 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
 
     fun syncPosts() {
         _isLoading.value = true
-        viewModelScope.launch {
-            try {
-                val lastUpdated = postDao.getLastUpdated() ?: 0L
-                db.collection("posts")
-                    .whereGreaterThan("lastUpdated", lastUpdated)
-                    .get()
-                    .addOnSuccessListener { documents ->
-                        val newPosts = documents.mapNotNull { doc ->
-                            doc.toObject(Post::class.java).copy(id = doc.id)
-                        }
-                        viewModelScope.launch {
-                            postDao.insertPosts(newPosts)
-                            _isLoading.value = false
+
+        listenerRegistration = db.collection("posts")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    _error.value = error.message
+                    _isLoading.value = false
+                    return@addSnapshotListener
+                }
+
+                viewModelScope.launch {
+                    snapshot?.documentChanges?.forEach { change ->
+                        when (change.type) {
+                            com.google.firebase.firestore.DocumentChange.Type.ADDED,
+                            com.google.firebase.firestore.DocumentChange.Type.MODIFIED -> {
+                                val post = change.document.toObject(Post::class.java)
+                                    .copy(id = change.document.id)
+                                postDao.insertPost(post)
+                            }
+                            com.google.firebase.firestore.DocumentChange.Type.REMOVED -> {
+                                postDao.deletePostById(change.document.id)
+                            }
                         }
                     }
-                    .addOnFailureListener {
-                        _error.value = it.message
-                        _isLoading.value = false
-                    }
-            } catch (e: Exception) {
-                _error.value = e.message
-                _isLoading.value = false
+                    _isLoading.value = false
+                }
             }
-        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        listenerRegistration?.remove()
     }
 }

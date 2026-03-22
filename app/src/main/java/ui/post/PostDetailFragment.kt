@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -65,10 +66,12 @@ class PostDetailFragment : Fragment() {
                 val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
                 if (it.userId == currentUserId) {
                     binding?.editButton?.visibility = View.VISIBLE
+                    binding?.deleteButton?.visibility = View.VISIBLE
                     binding?.contactButton?.visibility = View.GONE
                     binding?.distanceText?.visibility = View.GONE
                 } else {
                     binding?.editButton?.visibility = View.GONE
+                    binding?.deleteButton?.visibility = View.GONE
                     binding?.contactButton?.visibility = View.VISIBLE
                     if (it.lat.isNotEmpty() && it.lng.isNotEmpty()) {
                         viewModel.calculateDistanceFromUserProfile(it.lat, it.lng)
@@ -82,6 +85,12 @@ class PostDetailFragment : Fragment() {
         viewModel.distance.observe(viewLifecycleOwner) { distance ->
             binding?.distanceText?.text = distance
         }
+
+        viewModel.postDeleted.observe(viewLifecycleOwner) { deleted ->
+            if (deleted) {
+                findNavController().popBackStack()
+            }
+        }
     }
 
     private fun setupClickListeners() {
@@ -93,6 +102,17 @@ class PostDetailFragment : Fragment() {
             val action = PostDetailFragmentDirections
                 .actionPostDetailFragmentToEditPostFragment(args.postId)
             findNavController().navigate(action)
+        }
+
+        binding?.deleteButton?.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle("Delete Listing")
+                .setMessage("Are you sure you want to delete this listing?")
+                .setPositiveButton("Delete") { _, _ ->
+                    viewModel.deletePost()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
 
         binding?.contactButton?.setOnClickListener {

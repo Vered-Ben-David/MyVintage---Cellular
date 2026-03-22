@@ -25,11 +25,27 @@ class PostDetailViewModel(application: Application) : AndroidViewModel(applicati
     private val _distance = MutableLiveData<String>()
     val distance: LiveData<String> = _distance
 
+    private val _postDeleted = MutableLiveData<Boolean>()
+    val postDeleted: LiveData<Boolean> = _postDeleted
+
     fun loadPost(postId: String) {
         viewModelScope.launch {
             val post = postDao.getPostById(postId)
             _post.value = post
         }
+    }
+
+    fun deletePost() {
+        val postId = _post.value?.id ?: return
+
+        db.collection("posts").document(postId)
+            .delete()
+            .addOnSuccessListener {
+                viewModelScope.launch {
+                    postDao.deletePostById(postId)
+                    _postDeleted.value = true
+                }
+            }
     }
 
     fun calculateDistanceFromUserProfile(postLat: String, postLng: String) {

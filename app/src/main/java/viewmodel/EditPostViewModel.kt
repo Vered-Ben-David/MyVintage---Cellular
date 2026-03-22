@@ -6,17 +6,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.example.myvintage.api.CloudinaryService
 import com.example.myvintage.local.AppDatabase
 import com.example.myvintage.model.Post
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class EditPostViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = FirebaseFirestore.getInstance()
-    private val storage = FirebaseStorage.getInstance()
     private val postDao = AppDatabase.getInstance(application).postDao()
 
     private val _post = MutableLiveData<Post?>()
@@ -46,27 +44,18 @@ class EditPostViewModel(application: Application) : AndroidViewModel(application
         val currentPost = _post.value ?: return
         _isLoading.value = true
 
-        if (imageUri != null) {
-            uploadImageAndUpdate(currentPost, title, description, price, category, condition, location, imageUri)
-        } else {
-            saveUpdatedPost(currentPost, title, description, price, category, condition, location, currentPost.imageUrl)
-        }
-    }
-
-    private fun uploadImageAndUpdate(
-        currentPost: Post, title: String, description: String, price: Double,
-        category: String, condition: String, location: String, imageUri: Uri
-    ) {
-        val imageRef = storage.reference.child("posts/${UUID.randomUUID()}.jpg")
-        imageRef.putFile(imageUri)
-            .addOnSuccessListener {
-                imageRef.downloadUrl.addOnSuccessListener { url ->
-                    saveUpdatedPost(currentPost, title, description, price, category, condition, location, url.toString())
+        viewModelScope.launch {
+            try {
+                val imageUrl = if (imageUri != null) {
+                    CloudinaryService.uploadImage(getApplication(), imageUri) ?: currentPost.imageUrl
+                } else {
+                    currentPost.imageUrl
                 }
-            }
-            .addOnFailureListener {
+                saveUpdatedPost(currentPost, title, description, price, category, condition, location, imageUrl)
+            } catch (e: Exception) {
                 _isLoading.value = false
             }
+        }
     }
 
     private fun saveUpdatedPost(
