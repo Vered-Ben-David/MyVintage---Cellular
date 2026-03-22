@@ -40,8 +40,16 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
         lat: String = "",
         lng: String = ""
     ) {
+        _error.value = null
+
         if (title.isBlank() || category.isBlank() || condition.isBlank()) {
             _error.value = "Please fill in all required fields"
+            return
+        }
+
+        val userId = auth.currentUser?.uid.orEmpty()
+        if (userId.isBlank()) {
+            _error.value = "User not authenticated"
             return
         }
 
@@ -54,22 +62,37 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
                 } else {
                     ""
                 }
+
                 savePost(
-                    title, description, price, category,
-                    condition, location, imageUrl,
-                    auth.currentUser?.uid ?: "", lat, lng
+                    title = title,
+                    description = description,
+                    price = price,
+                    category = category,
+                    condition = condition,
+                    location = location,
+                    imageUrl = imageUrl,
+                    userId = userId,
+                    lat = lat,
+                    lng = lng
                 )
             } catch (e: Exception) {
-                _error.value = e.message
+                _error.value = e.message ?: "Failed to add post"
                 _isLoading.value = false
             }
         }
     }
 
     private fun savePost(
-        title: String, description: String, price: Double,
-        category: String, condition: String, location: String,
-        imageUrl: String, userId: String, lat: String, lng: String
+        title: String,
+        description: String,
+        price: Double,
+        category: String,
+        condition: String,
+        location: String,
+        imageUrl: String,
+        userId: String,
+        lat: String,
+        lng: String
     ) {
         val postId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
@@ -101,7 +124,7 @@ class AddPostViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
             .addOnFailureListener {
-                _error.value = it.message
+                _error.value = it.message ?: "Failed to save post"
                 _isLoading.value = false
             }
     }

@@ -39,6 +39,8 @@ class PostsAdapter(
                     .load(post.imageUrl)
                     .placeholder(android.R.drawable.ic_menu_gallery)
                     .into(binding.postImage)
+            } else {
+                binding.postImage.setImageResource(android.R.drawable.ic_menu_gallery)
             }
 
             binding.root.setOnClickListener {

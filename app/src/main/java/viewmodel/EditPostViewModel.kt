@@ -43,6 +43,7 @@ class EditPostViewModel(application: Application) : AndroidViewModel(application
     ) {
         val currentPost = _post.value ?: return
         _isLoading.value = true
+        _postUpdated.value = false
 
         viewModelScope.launch {
             try {
@@ -51,7 +52,17 @@ class EditPostViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     currentPost.imageUrl
                 }
-                saveUpdatedPost(currentPost, title, description, price, category, condition, location, imageUrl)
+
+                saveUpdatedPost(
+                    currentPost = currentPost,
+                    title = title,
+                    description = description,
+                    price = price,
+                    category = category,
+                    condition = condition,
+                    location = location,
+                    imageUrl = imageUrl
+                )
             } catch (e: Exception) {
                 _isLoading.value = false
             }
@@ -59,8 +70,14 @@ class EditPostViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun saveUpdatedPost(
-        currentPost: Post, title: String, description: String, price: Double,
-        category: String, condition: String, location: String, imageUrl: String
+        currentPost: Post,
+        title: String,
+        description: String,
+        price: Double,
+        category: String,
+        condition: String,
+        location: String,
+        imageUrl: String
     ) {
         val updatedPost = currentPost.copy(
             title = title,

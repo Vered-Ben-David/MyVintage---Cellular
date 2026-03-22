@@ -68,7 +68,6 @@ class EditProfileFragment : Fragment() {
         setupObservers()
         setupClickListeners()
         viewModel.loadUserData()
-        Toast.makeText(requireContext(), "EditProfile loaded!", Toast.LENGTH_SHORT).show()
     }
 
     private fun setupObservers() {
@@ -82,6 +81,8 @@ class EditProfileFragment : Fragment() {
 
                 if (it.profileImageUrl.isNotEmpty()) {
                     Picasso.get().load(it.profileImageUrl).into(binding?.profileImage)
+                } else {
+                    binding?.profileImage?.setImageResource(android.R.drawable.ic_menu_gallery)
                 }
             }
         }
@@ -117,19 +118,32 @@ class EditProfileFragment : Fragment() {
         }
 
         binding?.saveButton?.setOnClickListener {
-            Toast.makeText(requireContext(), "Save clicked!", Toast.LENGTH_SHORT).show()
             val name = binding?.nameInput?.text.toString()
             val bio = binding?.bioInput?.text.toString()
             val location = binding?.locationInput?.text.toString()
-            viewModel.saveProfile(name, bio, location, selectedLat, selectedLng, selectedImageUri)
+
+            viewModel.saveProfile(
+                name,
+                bio,
+                location,
+                selectedLat,
+                selectedLng,
+                selectedImageUri
+            )
         }
     }
 
     private fun openPlacesAutocomplete() {
         val intent = Autocomplete.IntentBuilder(
             AutocompleteActivityMode.OVERLAY,
-            listOf(Place.Field.ID, Place.Field.NAME, Place.Field.ADDRESS, Place.Field.LAT_LNG)
+            listOf(
+                Place.Field.ID,
+                Place.Field.NAME,
+                Place.Field.ADDRESS,
+                Place.Field.LAT_LNG
+            )
         ).build(requireContext())
+
         autocompleteLauncher.launch(intent)
     }
 

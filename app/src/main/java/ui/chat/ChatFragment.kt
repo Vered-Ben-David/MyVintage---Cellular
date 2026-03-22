@@ -24,9 +24,9 @@ class ChatFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentChatBinding.inflate(inflater, container, false)
-        return binding?.root
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -60,7 +60,9 @@ class ChatFragment : Fragment() {
     private fun setupObservers() {
         viewModel.messages.observe(viewLifecycleOwner) { messages ->
             adapter.submitList(messages)
-            binding?.messagesRecyclerView?.scrollToPosition(messages.size - 1)
+            if (messages.isNotEmpty()) {
+                binding?.messagesRecyclerView?.scrollToPosition(messages.size - 1)
+            }
         }
     }
 
@@ -72,7 +74,7 @@ class ChatFragment : Fragment() {
         binding?.sendButton?.setOnClickListener {
             val text = binding?.messageInput?.text.toString()
             if (text.isNotBlank()) {
-                viewModel.sendMessage(args.chatId, text, "")
+                viewModel.sendMessage(args.chatId, text)
                 binding?.messageInput?.text?.clear()
             }
         }

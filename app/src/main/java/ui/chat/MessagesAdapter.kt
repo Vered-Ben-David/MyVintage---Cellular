@@ -34,10 +34,12 @@ class MessagesAdapter : ListAdapter<Message, MessagesAdapter.MessageViewHolder>(
                 binding.sentLayout.visibility = View.VISIBLE
                 binding.receivedLayout.visibility = View.GONE
                 binding.sentText.text = message.text
+                binding.receivedText.text = ""
             } else {
                 binding.sentLayout.visibility = View.GONE
                 binding.receivedLayout.visibility = View.VISIBLE
                 binding.receivedText.text = message.text
+                binding.sentText.text = ""
             }
         }
     }

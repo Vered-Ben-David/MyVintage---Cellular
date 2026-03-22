@@ -2,7 +2,6 @@ package com.example.myvintage.viewmodel
 
 import android.app.Application
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -47,7 +46,6 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                 _isLoading.value = false
             }
             .addOnFailureListener {
-                Log.e("EditProfile", "Failed to load user: ${it.message}")
                 _isLoading.value = false
             }
     }
@@ -62,32 +60,41 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
     ) {
         val currentUser = auth.currentUser ?: return
         _isLoading.value = true
+        _isSaved.value = false
 
         viewModelScope.launch {
             try {
                 val imageUrl = if (imageUri != null) {
-                    Log.d("EditProfile", "Uploading image to Cloudinary...")
-                    val url = CloudinaryService.uploadImage(getApplication(), imageUri)
-                    Log.d("EditProfile", "Cloudinary URL: $url")
-                    url ?: _user.value?.profileImageUrl ?: ""
+                    CloudinaryService.uploadImage(getApplication(), imageUri)
+                        ?: _user.value?.profileImageUrl.orEmpty()
                 } else {
-                    _user.value?.profileImageUrl ?: ""
+                    _user.value?.profileImageUrl.orEmpty()
                 }
-                saveProfileData(name, bio, location, lat, lng, imageUrl)
+
+                saveProfileData(
+                    currentUser = currentUser,
+                    name = name,
+                    bio = bio,
+                    location = location,
+                    lat = lat,
+                    lng = lng,
+                    profileImageUrl = imageUrl
+                )
             } catch (e: Exception) {
-                Log.e("EditProfile", "Error: ${e.message}")
                 _isLoading.value = false
             }
         }
     }
 
     private fun saveProfileData(
-        name: String, bio: String, location: String,
-        lat: String, lng: String, profileImageUrl: String
+        currentUser: com.google.firebase.auth.FirebaseUser,
+        name: String,
+        bio: String,
+        location: String,
+        lat: String,
+        lng: String,
+        profileImageUrl: String
     ) {
-        val currentUser = auth.currentUser ?: return
-        Log.d("EditProfile", "saveProfileData called with imageUrl: $profileImageUrl")
-
         val profileUpdates = userProfileChangeRequest {
             displayName = name
         }
@@ -108,17 +115,14 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                 db.collection("users").document(currentUser.uid)
                     .set(userData)
                     .addOnSuccessListener {
-                        Log.d("EditProfile", "Saved successfully!")
                         _isLoading.value = false
                         _isSaved.value = true
                     }
                     .addOnFailureListener {
-                        Log.e("EditProfile", "Firestore failed: ${it.message}")
                         _isLoading.value = false
                     }
             }
             .addOnFailureListener {
-                Log.e("EditProfile", "Auth update failed: ${it.message}")
                 _isLoading.value = false
             }
     }

@@ -29,7 +29,7 @@ class ChatViewModel : ViewModel() {
             }
     }
 
-    fun sendMessage(chatId: String, text: String, otherUserId: String) {
+    fun sendMessage(chatId: String, text: String) {
         if (text.isBlank()) return
 
         val messageId = db.collection("chats").document(chatId)

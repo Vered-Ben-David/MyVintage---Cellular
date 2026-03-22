@@ -30,13 +30,13 @@ class PostDetailViewModel(application: Application) : AndroidViewModel(applicati
 
     fun loadPost(postId: String) {
         viewModelScope.launch {
-            val post = postDao.getPostById(postId)
-            _post.value = post
+            _post.value = postDao.getPostById(postId)
         }
     }
 
     fun deletePost() {
         val postId = _post.value?.id ?: return
+        _postDeleted.value = false
 
         db.collection("posts").document(postId)
             .delete()
@@ -55,8 +55,8 @@ class PostDetailViewModel(application: Application) : AndroidViewModel(applicati
         db.collection("users").document(currentUserId)
             .get()
             .addOnSuccessListener { doc ->
-                val userLat = doc.getString("lat") ?: ""
-                val userLng = doc.getString("lng") ?: ""
+                val userLat = doc.getString("lat").orEmpty()
+                val userLng = doc.getString("lng").orEmpty()
 
                 if (userLat.isNotEmpty() && userLng.isNotEmpty()) {
                     val userLocation = "$userLat,$userLng"

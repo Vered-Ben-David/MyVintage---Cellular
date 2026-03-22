@@ -27,9 +27,9 @@ class ProfileFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentProfileBinding.inflate(inflater, container, false)
-        return binding?.root
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -88,12 +88,16 @@ class ProfileFragment : Fragment() {
 
         profileViewModel.user.observe(viewLifecycleOwner) { user ->
             user?.let {
-                binding?.userName?.text = it.name.ifEmpty { FirebaseAuth.getInstance().currentUser?.displayName ?: "User" }
+                val currentUser = FirebaseAuth.getInstance().currentUser
+                binding?.userName?.text = it.name.ifEmpty { currentUser?.displayName ?: "User" }
                 binding?.userLocation?.text = it.location.ifEmpty { "—" }
+
                 if (it.profileImageUrl.isNotEmpty()) {
                     Picasso.get()
                         .load(it.profileImageUrl)
                         .into(binding?.profileImage)
+                } else {
+                    binding?.profileImage?.setImageResource(R.drawable.ic_profile)
                 }
             }
         }

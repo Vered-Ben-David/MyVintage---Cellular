@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.myvintage.local.AppDatabase
 import com.example.myvintage.model.Post
+import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
@@ -30,26 +31,34 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun syncPosts() {
+        _error.value = null
         _isLoading.value = true
+        listenerRegistration?.remove()
 
         listenerRegistration = db.collection("posts")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    _error.value = error.message
+                    _error.value = error.message ?: "Failed to load posts"
+                    _isLoading.value = false
+                    return@addSnapshotListener
+                }
+
+                if (snapshot == null) {
                     _isLoading.value = false
                     return@addSnapshotListener
                 }
 
                 viewModelScope.launch {
-                    snapshot?.documentChanges?.forEach { change ->
+                    snapshot.documentChanges.forEach { change ->
                         when (change.type) {
-                            com.google.firebase.firestore.DocumentChange.Type.ADDED,
-                            com.google.firebase.firestore.DocumentChange.Type.MODIFIED -> {
+                            DocumentChange.Type.ADDED,
+                            DocumentChange.Type.MODIFIED -> {
                                 val post = change.document.toObject(Post::class.java)
                                     .copy(id = change.document.id)
                                 postDao.insertPost(post)
                             }
-                            com.google.firebase.firestore.DocumentChange.Type.REMOVED -> {
+
+                            DocumentChange.Type.REMOVED -> {
                                 postDao.deletePostById(change.document.id)
                             }
                         }

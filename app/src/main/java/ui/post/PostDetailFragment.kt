@@ -27,9 +27,9 @@ class PostDetailFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentPostDetailBinding.inflate(inflater, container, false)
-        return binding?.root
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -61,6 +61,8 @@ class PostDetailFragment : Fragment() {
 
                 if (it.imageUrl.isNotEmpty()) {
                     Picasso.get().load(it.imageUrl).into(binding?.postImage)
+                } else {
+                    binding?.postImage?.setImageDrawable(null)
                 }
 
                 val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
@@ -73,6 +75,8 @@ class PostDetailFragment : Fragment() {
                     binding?.editButton?.visibility = View.GONE
                     binding?.deleteButton?.visibility = View.GONE
                     binding?.contactButton?.visibility = View.VISIBLE
+                    binding?.distanceText?.visibility = View.VISIBLE
+
                     if (it.lat.isNotEmpty() && it.lng.isNotEmpty()) {
                         viewModel.calculateDistanceFromUserProfile(it.lat, it.lng)
                     } else {

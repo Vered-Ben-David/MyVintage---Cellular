@@ -1,6 +1,5 @@
 package com.example.myvintage.ui.post
 
-
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -37,9 +36,9 @@ class EditPostFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentEditPostBinding.inflate(inflater, container, false)
-        return binding?.root
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

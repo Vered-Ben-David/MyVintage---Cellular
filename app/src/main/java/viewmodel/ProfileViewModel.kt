@@ -17,11 +17,18 @@ class ProfileViewModel : ViewModel() {
 
     fun loadUserData() {
         val currentUser = auth.currentUser ?: return
+
         db.collection("users").document(currentUser.uid)
             .get()
             .addOnSuccessListener { doc ->
                 if (doc.exists()) {
                     _user.value = doc.toObject(User::class.java)
+                } else {
+                    _user.value = User(
+                        id = currentUser.uid,
+                        name = currentUser.displayName ?: "",
+                        email = currentUser.email ?: ""
+                    )
                 }
             }
     }

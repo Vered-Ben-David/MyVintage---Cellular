@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.userProfileChangeRequest
 
 class AuthViewModel : ViewModel() {
 
@@ -24,35 +25,51 @@ class AuthViewModel : ViewModel() {
     }
 
     fun login(email: String, password: String) {
+        _authError.value = null
+
         if (email.isBlank() || password.isBlank()) {
             _authError.value = "Please fill in all fields"
             return
         }
+
         _isLoading.value = true
+
         auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener {
                 _currentUser.value = it.user
                 _isLoading.value = false
             }
             .addOnFailureListener {
-                _authError.value = it.message
+                _authError.value = it.message ?: "Login failed"
                 _isLoading.value = false
             }
     }
 
     fun register(email: String, password: String, name: String) {
+        _authError.value = null
+
         if (email.isBlank() || password.isBlank() || name.isBlank()) {
             _authError.value = "Please fill in all fields"
             return
         }
+
         _isLoading.value = true
+
         auth.createUserWithEmailAndPassword(email, password)
-            .addOnSuccessListener {
-                _currentUser.value = it.user
-                _isLoading.value = false
+            .addOnSuccessListener { result ->
+                val user = result.user
+
+                val profileUpdates = userProfileChangeRequest {
+                    displayName = name
+                }
+
+                user?.updateProfile(profileUpdates)?.addOnCompleteListener {
+                    _currentUser.value = user
+                    _isLoading.value = false
+                }
             }
             .addOnFailureListener {
-                _authError.value = it.message
+                _authError.value = it.message ?: "Registration failed"
                 _isLoading.value = false
             }
     }

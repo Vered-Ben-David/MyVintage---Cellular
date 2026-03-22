@@ -59,9 +59,9 @@ class AddPostFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentAddPostBinding.inflate(inflater, container, false)
-        return binding?.root
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -152,6 +152,7 @@ class AddPostFragment : Fragment() {
         }
 
         viewModel.error.observe(viewLifecycleOwner) { error ->
+            binding?.titleLayout?.error = null
             error?.let {
                 binding?.titleLayout?.error = it
             }

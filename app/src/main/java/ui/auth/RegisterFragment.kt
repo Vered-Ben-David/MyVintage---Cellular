@@ -20,9 +20,9 @@ class RegisterFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         binding = FragmentRegisterBinding.inflate(inflater, container, false)
-        return binding?.root
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -44,8 +44,12 @@ class RegisterFragment : Fragment() {
         }
 
         authViewModel.authError.observe(viewLifecycleOwner) { error ->
+            binding?.nameLayout?.error = null
+            binding?.emailLayout?.error = null
+            binding?.passwordLayout?.error = null
+
             error?.let {
-                binding?.emailLayout?.error = it
+                binding?.passwordLayout?.error = it
                 authViewModel.clearError()
             }
         }

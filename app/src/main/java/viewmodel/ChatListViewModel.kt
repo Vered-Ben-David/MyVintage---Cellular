@@ -10,7 +10,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 class ChatListViewModel : ViewModel() {
 
     private val db = FirebaseFirestore.getInstance()
-    private val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+    private val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
 
     private val _chats = MutableLiveData<List<Chat>>()
     val chats: LiveData<List<Chat>> = _chats
@@ -20,18 +20,21 @@ class ChatListViewModel : ViewModel() {
     }
 
     private fun loadChats() {
-        db.collection("chats")
-            .whereArrayContains("participants", currentUserId)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) return@addSnapshotListener
+        val userId = currentUserId ?: return
 
-                val chatList = snapshot?.documents?.mapNotNull { doc ->
+        db.collection("chats")
+            .whereArrayContains("participants", userId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) return@addSnapshotListener
+
+                val chatList = snapshot.documents.mapNotNull { doc ->
                     val chat = doc.toObject(Chat::class.java)?.copy(id = doc.id)
                     chat?.let {
-                        val otherUserId = it.participants.firstOrNull { id -> id != currentUserId } ?: ""
+                        val otherUserId = it.participants
+                            .firstOrNull { id -> id != userId } ?: ""
                         it.copy(otherUserId = otherUserId)
                     }
-                }?.sortedByDescending { it.lastMessageTime } ?: emptyList()
+                }.sortedByDescending { it.lastMessageTime }
 
                 _chats.value = chatList
             }
