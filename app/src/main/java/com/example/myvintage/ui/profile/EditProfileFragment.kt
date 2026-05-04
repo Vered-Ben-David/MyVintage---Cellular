@@ -12,7 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.myvintage.databinding.FragmentEditProfileBinding
-import com.example.myvintage.viewmodel.EditProfileViewModel
+import com.example.myvintage.ui.profile.EditProfileViewModel
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.Autocomplete
 import com.google.android.libraries.places.widget.AutocompleteActivity

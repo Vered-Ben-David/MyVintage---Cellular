@@ -11,8 +11,8 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.myvintage.databinding.FragmentPostDetailBinding
-import com.example.myvintage.viewmodel.ChatViewModel
-import com.example.myvintage.viewmodel.PostDetailViewModel
+import com.example.myvintage.ui.chat.ChatViewModel
+import com.example.myvintage.ui.post.PostDetailViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.squareup.picasso.Picasso
 

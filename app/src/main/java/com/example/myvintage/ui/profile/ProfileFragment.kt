@@ -9,8 +9,8 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.myvintage.R
 import com.example.myvintage.databinding.FragmentProfileBinding
-import com.example.myvintage.viewmodel.AuthViewModel
-import com.example.myvintage.viewmodel.ProfileViewModel
+import com.example.myvintage.ui.auth.AuthViewModel
+import com.example.myvintage.ui.profile.ProfileViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.squareup.picasso.Picasso
 import java.text.SimpleDateFormat

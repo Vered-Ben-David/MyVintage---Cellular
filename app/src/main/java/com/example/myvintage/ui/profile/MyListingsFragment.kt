@@ -10,7 +10,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.myvintage.databinding.FragmentMyListingsBinding
 import com.example.myvintage.ui.home.PostsAdapter
-import com.example.myvintage.viewmodel.MyListingsViewModel
+import com.example.myvintage.ui.profile.MyListingsViewModel
 
 class MyListingsFragment : Fragment() {
 

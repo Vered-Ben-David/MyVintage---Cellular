@@ -9,7 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.myvintage.databinding.FragmentHomeBinding
-import com.example.myvintage.viewmodel.PostViewModel
+import com.example.myvintage.ui.home.PostViewModel
 
 class HomeFragment : Fragment() {
 

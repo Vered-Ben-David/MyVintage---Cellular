@@ -9,7 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myvintage.databinding.FragmentChatListBinding
-import com.example.myvintage.viewmodel.ChatListViewModel
+import com.example.myvintage.ui.chat.ChatListViewModel
 import com.google.firebase.auth.FirebaseAuth
 
 class ChatListFragment : Fragment() {

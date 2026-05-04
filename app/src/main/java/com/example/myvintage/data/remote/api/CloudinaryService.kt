@@ -1,4 +1,4 @@
-package com.example.myvintage.api
+package com.example.myvintage.data.remote.api
 
 import android.net.Uri
 import android.content.Context

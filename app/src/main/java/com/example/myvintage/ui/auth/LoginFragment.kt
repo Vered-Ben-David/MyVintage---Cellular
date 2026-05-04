@@ -9,7 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.myvintage.R
 import com.example.myvintage.databinding.FragmentLoginBinding
-import com.example.myvintage.viewmodel.AuthViewModel
+import com.example.myvintage.ui.auth.AuthViewModel
 
 class LoginFragment : Fragment() {
 

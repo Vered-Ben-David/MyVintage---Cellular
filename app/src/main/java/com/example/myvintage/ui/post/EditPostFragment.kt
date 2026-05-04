@@ -13,7 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.myvintage.databinding.FragmentEditPostBinding
-import com.example.myvintage.viewmodel.EditPostViewModel
+import com.example.myvintage.ui.post.EditPostViewModel
 import com.squareup.picasso.Picasso
 
 class EditPostFragment : Fragment() {

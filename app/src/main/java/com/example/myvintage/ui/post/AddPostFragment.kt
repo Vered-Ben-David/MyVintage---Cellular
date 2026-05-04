@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.myvintage.databinding.FragmentAddPostBinding
-import com.example.myvintage.viewmodel.AddPostViewModel
+import com.example.myvintage.ui.post.AddPostViewModel
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.Autocomplete

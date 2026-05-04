@@ -11,7 +11,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myvintage.databinding.FragmentChatBinding
-import com.example.myvintage.viewmodel.ChatViewModel
+import com.example.myvintage.ui.chat.ChatViewModel
 
 class ChatFragment : Fragment() {
 
