@@ -16,39 +16,41 @@
 
     <com.google.android.material.bottomappbar.BottomAppBar
         android:id="@+id/bottomAppBar"
+        style="@style/Widget.MaterialComponents.BottomAppBar.Colored"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        app:fabCradleMargin="8dp"
-        app:fabCradleRoundedCornerRadius="50dp"
         app:backgroundTint="#FFFFFF"
-        style="@style/Widget.MaterialComponents.BottomAppBar.Colored">
+        app:fabCradleMargin="8dp"
+        app:fabCradleRoundedCornerRadius="50dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/navHome"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:src="@drawable/ic_home"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Home"
                 android:padding="12dp"
-                android:tint="#6B4EFF" />
+                android:src="@drawable/ic_home"
+                app:tint="#6B4EFF" />
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/navMyListings"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:src="@drawable/ic_listings"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="My listings"
                 android:padding="12dp"
-                android:tint="#888888" />
+                android:src="@drawable/ic_listings"
+                app:tint="#888888" />
 
             <View
                 android:layout_width="0dp"
@@ -60,20 +62,22 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:src="@drawable/ic_chat"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Chats"
                 android:padding="12dp"
-                android:tint="#888888" />
+                android:src="@drawable/ic_chat"
+                app:tint="#888888" />
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/navProfile"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:src="@drawable/ic_profile"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Profile"
                 android:padding="12dp"
-                android:tint="#888888" />
+                android:src="@drawable/ic_profile"
+                app:tint="#888888" />
 
         </LinearLayout>
 
@@ -83,10 +87,11 @@
         android:id="@+id/fabAddPost"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:srcCompat="@android:drawable/ic_input_add"
+        android:contentDescription="Add post"
         app:backgroundTint="#6B4EFF"
-        app:tint="#FFFFFF"
         app:layout_anchor="@id/bottomAppBar"
-        app:layout_anchorGravity="center" />
+        app:layout_anchorGravity="center"
+        app:srcCompat="@android:drawable/ic_input_add"
+        app:tint="#FFFFFF" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
