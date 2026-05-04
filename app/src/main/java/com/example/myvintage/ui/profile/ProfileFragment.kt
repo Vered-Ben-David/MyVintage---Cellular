@@ -10,7 +10,6 @@ import androidx.navigation.fragment.findNavController
 import com.example.myvintage.R
 import com.example.myvintage.databinding.FragmentProfileBinding
 import com.example.myvintage.ui.auth.AuthViewModel
-import com.example.myvintage.ui.profile.ProfileViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.squareup.picasso.Picasso
 import java.text.SimpleDateFormat
@@ -34,9 +33,11 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         setupBasicUserInfo()
         setupClickListeners()
         setupObservers()
+
         profileViewModel.loadUserData()
     }
 
@@ -47,6 +48,7 @@ class ProfileFragment : Fragment() {
 
     private fun setupBasicUserInfo() {
         val user = FirebaseAuth.getInstance().currentUser
+
         binding?.userName?.text = user?.displayName ?: "User"
         binding?.userEmail?.text = user?.email ?: ""
 
@@ -70,10 +72,6 @@ class ProfileFragment : Fragment() {
             findNavController().navigate(R.id.chatListFragment)
         }
 
-        binding?.changePhotoButton?.setOnClickListener {
-            findNavController().navigate(R.id.action_profileFragment_to_editProfileFragment)
-        }
-
         binding?.editProfileButton?.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_editProfileFragment)
         }
@@ -89,13 +87,21 @@ class ProfileFragment : Fragment() {
         profileViewModel.user.observe(viewLifecycleOwner) { user ->
             user?.let {
                 val currentUser = FirebaseAuth.getInstance().currentUser
-                binding?.userName?.text = it.name.ifEmpty { currentUser?.displayName ?: "User" }
-                binding?.userLocation?.text = it.location.ifEmpty { "—" }
+
+                binding?.userName?.text =
+                    it.name.ifEmpty { currentUser?.displayName ?: "User" }
+
+                binding?.userLocation?.text =
+                    it.location.ifEmpty { "—" }
 
                 if (it.profileImageUrl.isNotEmpty()) {
-                    Picasso.get()
-                        .load(it.profileImageUrl)
-                        .into(binding?.profileImage)
+                    binding?.profileImage?.let { imageView ->
+                        Picasso.get()
+                            .load(it.profileImageUrl)
+                            .placeholder(R.drawable.ic_profile)
+                            .error(R.drawable.ic_profile)
+                            .into(imageView)
+                    }
                 } else {
                     binding?.profileImage?.setImageResource(R.drawable.ic_profile)
                 }

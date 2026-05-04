@@ -5,9 +5,10 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myvintage.databinding.ItemChatBinding
 import com.example.myvintage.model.Chat
+import com.example.myvintage.databinding.ItemChatBinding
 import com.google.firebase.auth.FirebaseAuth
+import com.squareup.picasso.Picasso
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -20,7 +21,9 @@ class ChatListAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChatViewHolder {
         val binding = ItemChatBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
+            LayoutInflater.from(parent.context),
+            parent,
+            false
         )
         return ChatViewHolder(binding)
     }
@@ -41,12 +44,26 @@ class ChatListAdapter(
             }.ifEmpty { chat.otherUserName }
 
             binding.userName.text = otherUserName
-            binding.lastMessage.text = chat.lastMessage
+            binding.lastMessage.text = chat.lastMessage.ifEmpty {
+                "No messages yet"
+            }
 
             if (chat.lastMessageTime > 0) {
                 val date = Date(chat.lastMessageTime)
                 val format = SimpleDateFormat("HH:mm", Locale.getDefault())
                 binding.messageTime.text = format.format(date)
+            } else {
+                binding.messageTime.text = ""
+            }
+
+            if (chat.postImageUrl.isNotEmpty()) {
+                Picasso.get()
+                    .load(chat.postImageUrl)
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_gallery)
+                    .into(binding.postImage)
+            } else {
+                binding.postImage.setImageResource(android.R.drawable.ic_menu_gallery)
             }
 
             binding.root.setOnClickListener {

@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -12,7 +11,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.myvintage.databinding.FragmentPostDetailBinding
 import com.example.myvintage.ui.chat.ChatViewModel
-import com.example.myvintage.ui.post.PostDetailViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.squareup.picasso.Picasso
 
@@ -34,18 +32,10 @@ class PostDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         viewModel.loadPost(args.postId)
         setupObservers()
         setupClickListeners()
-
-        requireActivity().onBackPressedDispatcher.addCallback(
-            viewLifecycleOwner,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() {
-                    findNavController().popBackStack()
-                }
-            }
-        )
     }
 
     private fun setupObservers() {
@@ -60,12 +50,19 @@ class PostDetailFragment : Fragment() {
                 binding?.sellerName?.text = it.userName
 
                 if (it.imageUrl.isNotEmpty()) {
-                    Picasso.get().load(it.imageUrl).into(binding?.postImage)
+                    binding?.postImage?.let { imageView ->
+                        Picasso.get()
+                            .load(it.imageUrl)
+                            .placeholder(android.R.drawable.ic_menu_gallery)
+                            .error(android.R.drawable.ic_menu_gallery)
+                            .into(imageView)
+                    }
                 } else {
                     binding?.postImage?.setImageDrawable(null)
                 }
 
                 val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+
                 if (it.userId == currentUserId) {
                     binding?.editButton?.visibility = View.VISIBLE
                     binding?.deleteButton?.visibility = View.VISIBLE
@@ -123,7 +120,11 @@ class PostDetailFragment : Fragment() {
             viewModel.post.value?.let { post ->
                 chatViewModel.getOrCreateChat(
                     otherUserId = post.userId,
-                    otherUserName = post.userName
+                    otherUserName = post.userName,
+                    postId = post.id,
+                    postTitle = post.title,
+                    postImageUrl = post.imageUrl,
+                    postPrice = post.price
                 ) { chatId ->
                     val action = PostDetailFragmentDirections
                         .actionPostDetailFragmentToChatFragment(
