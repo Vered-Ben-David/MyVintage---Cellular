@@ -10,5 +10,10 @@ data class Chat(
     val buyerName: String = "",
     val buyerId: String = "",
     val sellerName: String = "",
-    val sellerId: String = ""
+    val sellerId: String = "",
+
+    val postId: String = "",
+    val postTitle: String = "",
+    val postImageUrl: String = "",
+    val postPrice: Double = 0.0
 )

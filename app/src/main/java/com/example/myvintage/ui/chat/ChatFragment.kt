@@ -4,14 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myvintage.databinding.FragmentChatBinding
-import com.example.myvintage.ui.chat.ChatViewModel
+import com.squareup.picasso.Picasso
 
 class ChatFragment : Fragment() {
 
@@ -31,26 +29,22 @@ class ChatFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         setupRecyclerView()
         setupObservers()
         setupClickListeners()
-        binding?.otherUserName?.text = args.otherUserName
-        viewModel.loadMessages(args.chatId)
 
-        requireActivity().onBackPressedDispatcher.addCallback(
-            viewLifecycleOwner,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() {
-                    findNavController().popBackStack()
-                }
-            }
-        )
+        binding?.otherUserName?.text = args.otherUserName
+
+        viewModel.loadChat(args.chatId)
+        viewModel.loadMessages(args.chatId)
     }
 
     private fun setupRecyclerView() {
         adapter = MessagesAdapter()
+
         binding?.messagesRecyclerView?.apply {
-            this.adapter = this@ChatFragment.adapter
+            adapter = this@ChatFragment.adapter
             layoutManager = LinearLayoutManager(requireContext()).apply {
                 stackFromEnd = true
             }
@@ -58,8 +52,28 @@ class ChatFragment : Fragment() {
     }
 
     private fun setupObservers() {
+        viewModel.chat.observe(viewLifecycleOwner) { chat ->
+            chat?.let {
+                binding?.chatPostTitle?.text = it.postTitle
+                binding?.chatPostPrice?.text = "₪${it.postPrice.toInt()}"
+
+                if (it.postImageUrl.isNotEmpty()) {
+                    binding?.chatPostImage?.let { imageView ->
+                        Picasso.get()
+                            .load(it.postImageUrl)
+                            .placeholder(android.R.drawable.ic_menu_gallery)
+                            .error(android.R.drawable.ic_menu_gallery)
+                            .into(imageView)
+                    }
+                } else {
+                    binding?.chatPostImage?.setImageResource(android.R.drawable.ic_menu_gallery)
+                }
+            }
+        }
+
         viewModel.messages.observe(viewLifecycleOwner) { messages ->
             adapter.submitList(messages)
+
             if (messages.isNotEmpty()) {
                 binding?.messagesRecyclerView?.scrollToPosition(messages.size - 1)
             }
@@ -67,12 +81,9 @@ class ChatFragment : Fragment() {
     }
 
     private fun setupClickListeners() {
-        binding?.backButton?.setOnClickListener {
-            findNavController().popBackStack()
-        }
-
         binding?.sendButton?.setOnClickListener {
-            val text = binding?.messageInput?.text.toString()
+            val text = binding?.messageInput?.text.toString().trim()
+
             if (text.isNotBlank()) {
                 viewModel.sendMessage(args.chatId, text)
                 binding?.messageInput?.text?.clear()
